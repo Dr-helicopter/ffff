@@ -179,7 +179,7 @@ status_line() {
            "${FFF_COL5:-0}" \
            "${FFF_COL2:-1}" \
            "$COLUMNS" "" \
-           "($((scroll+1))/$((list_total+1)))" \
+           "$multiplier($((scroll+1))/$((list_total+1)))" \
            "${marked_files[*]:+${mark_ui}}" \
            "${1:-${PWD_escaped:-/}}" \
            "$LINES"
@@ -751,6 +751,46 @@ cmd_line() {
     printf '\e[2K\e[?25l\e8'
 }
 
+scroll_down() {
+	if [[ $FFFF_RELATIVE_NUMBERS == 1 ]]; then
+		((scroll+=$1))
+		((y < max_items)) && ((y+=$1))
+		draw_dir
+	else
+		for ((i=0;i<$1;i++)); do
+			((scroll++))
+			((y < max_items)) && ((y++))
+
+			print_line "$((scroll-1))"
+			printf '\n'
+			print_line "$scroll"
+		done
+	fi
+}
+
+scroll_up() {
+	# '\e[1L': Insert a line above the cursor.
+	# '\e[A':  Move cursor up a line.
+	if [[ $FFFF_RELATIVE_NUMBERS == 1 ]]; then
+		((scroll-=$1))
+		draw_dir
+	else
+		# this is terrible code but im too tired for none terrible code rn.
+		for ((i=0;i<$1;i++)); do
+			((scroll--))
+			print_line "$((scroll+1))"
+
+			if ((y < 2)); then
+				printf '\e[L'
+			else
+				printf '\e[A'
+				((y--))
+			fi
+			print_line "$scroll"
+		done
+	fi
+}
+
 key() {
     # Handle special key presses.
     [[ $1 == $'\e' ]] && {
@@ -802,19 +842,14 @@ key() {
         ${FFF_KEY_SCROLL_DOWN1:=j}|\
         ${FFF_KEY_SCROLL_DOWN2:=$'\e[B'}|\
         ${FFF_KEY_SCROLL_DOWN3:=$'\eOB'})
-            ((scroll < list_total)) && {
-                ((scroll++))
-                ((y < max_items)) && ((y++))
-
-				if [[ $FFFF_RELATIVE_NUMBERS == 1 ]]; then
-					draw_dir
-				else
-					print_line "$((scroll-1))"
-					printf '\n'
-					print_line "$scroll"
-				fi
-                status_line
-            }
+			: "${multiplier:=1}"
+			if ((scroll + multiplier-1 < $list_total)); then
+				scroll_down $multiplier
+            else
+				scroll_down $((list_total-scroll))
+			fi
+			unset multiplier
+			status_line
         ;;
 
         # Scroll up.
@@ -823,26 +858,14 @@ key() {
         ${FFF_KEY_SCROLL_UP1:=k}|\
         ${FFF_KEY_SCROLL_UP2:=$'\e[A'}|\
         ${FFF_KEY_SCROLL_UP3:=$'\eOA'})
-            # '\e[1L': Insert a line above the cursor.
-            # '\e[A':  Move cursor up a line.
-            ((scroll > 0)) && {
-                ((scroll--))
-
-				if [[ $FFFF_RELATIVE_NUMBERS == 1 ]]; then
-					draw_dir
-				else
-					print_line "$((scroll+1))"
-
-					if ((y < 2)); then
-						printf '\e[L'
-					else
-						printf '\e[A'
-						((y--))
-					fi
-					print_line "$scroll"
-				fi
-                status_line
-            }
+			: "${multiplier:=1}"
+			if ((scroll - multiplier+1 > 0)); then
+				scroll_up $multiplier
+			else
+				scroll_up $scroll
+			fi
+			unset multiplier
+			status_line
         ;;
 
         # Go to top.
@@ -1065,12 +1088,15 @@ key() {
         ;;
 
         # Directory favourites.
-        [1-9])
-            favourite="FFF_FAV${1}"
-            favourite="${!favourite}"
+        [0-9])
+		multiplier+=${special_key:-$1}
+		status_line
 
-            [[ $favourite ]] &&
-                open "$favourite"
+		#    favourite="FFF_FAV${1}"
+        #    favourite="${!favourite}"
+
+         #   [[ $favourite ]] &&
+         #       open "$favourite"
         ;;
 
         # Quit and store current directory in a file for CD on exit.
