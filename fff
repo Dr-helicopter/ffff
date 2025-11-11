@@ -766,6 +766,11 @@ scroll_down() {
 			print_line "$scroll"
 		done
 	fi
+
+	if [[ ${AUTO_ENTER:=0} == 1 ]]; then 
+		(($1>1)) &&
+			open "${list[scroll]}"
+	fi
 }
 
 scroll_up() {
@@ -788,6 +793,11 @@ scroll_up() {
 			fi
 			print_line "$scroll"
 		done
+	fi
+
+	if [[ ${AUTO_ENTER:=0} == 1 ]]; then 
+		(($1>1)) &&
+			open "${list[scroll]}"
 	fi
 }
 
@@ -1083,9 +1093,18 @@ key() {
         ;;
 
         # Refresh current dir.
-        ${FFF_KEY_REFRESH:=e})
+        ${FFF_KEY_REFRESH:=E})
             open "$PWD"
         ;;
+		# auto enter toggle
+        ${FFF_KEY_AUTO_ENTER:=e})
+			if [[ $AUTO_ENTER == 1 ]]; then
+				AUTO_ENTER=0
+			else
+				AUTO_ENTER=1
+			fi
+        ;;
+
 
         # Directory favourites.
         [0-9])
