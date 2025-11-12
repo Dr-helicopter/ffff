@@ -1100,9 +1100,12 @@ key() {
         ${FFF_KEY_AUTO_ENTER:=e})
 			if [[ $AUTO_ENTER == 1 ]]; then
 				AUTO_ENTER=0
+				FFF_COL2=1
 			else
 				AUTO_ENTER=1
+				FFF_COL2=2
 			fi
+			status_line
         ;;
 
 
