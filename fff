@@ -610,7 +610,7 @@ open() {
         # Open all text-based files in '$EDITOR'.
         # Everything else goes through 'xdg-open'/'open'.
         case "$mime_type" in
-            text/*|*x-empty*|*json*)
+            text/*|*x-empty*|*json*|*javascript*)
                 # If 'fff' was opened as a file picker, save the opened
                 # file in a file called 'opened_file'.
                 ((file_picker == 1)) && {
@@ -951,7 +951,8 @@ key() {
         ;;
 
         # Do the file operation.
-        ${FFF_KEY_PASTE:=p})
+        ${FFF_KEY_PASTE1:=p}|\
+		${FFF_KEY_PASTE2:=' '})
             [[ ${marked_files[*]} ]] && {
                 [[ ! -w $PWD ]] && {
                     cmd_line "warn: no write access to dir."
@@ -1107,6 +1108,14 @@ key() {
 			fi
 			status_line
         ;;
+		$'\e[2')
+			read "${read_flags[@]}" -rsn 3
+			local special_key2=${special_key:-$1}${REPLY}
+			if [[ $special_key2  == $'\e[29~' ]]; then
+				open ~
+			fi
+
+		;;
 
 
         # Directory favourites.
