@@ -1106,7 +1106,14 @@ key() {
 				AUTO_ENTER=1
 				FFF_COL2=2
 			fi
-			status_line
+
+			# this will take over and ignore the line number setting
+			# also king terry might discribe it as a little niggerlic
+			[[ ${FFFF_AUTO_LINE_NUMBER:=0} == 1 ]] && {
+				FFFF_LINE_NUMBER=$AUTO_ENTER
+				redraw
+			} ||
+				status_line
         ;;
 		$'\e[2')
 			read "${read_flags[@]}" -rsn 3
@@ -1114,7 +1121,6 @@ key() {
 			if [[ $special_key2  == $'\e[29~' ]]; then
 				open ~
 			fi
-
 		;;
 
 
