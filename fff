@@ -526,9 +526,11 @@ mark() {
 
 trash() {
     # Trash a file.
-    cmd_line "trash [${#marked_files[@]}] items? [y/n]: " y n
+    cmd_line "trash [${#marked_files[@]}] items? [y/n]: " ${FFFF_TRASH_ACCEPT:=y}\
+		${FFFF_TRASH_DECLINE:=n}
 
-    [[ $cmd_reply != y ]] &&
+
+    [[ $cmd_reply != $FFFF_TRASH_ACCEPT ]] &&
         return
 
     if [[ $FFF_TRASH_CMD ]]; then
