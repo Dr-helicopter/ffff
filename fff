@@ -629,11 +629,18 @@ open() {
             ;;
 
             *)
-                # 'nohup':  Make the process immune to hangups.
-                # '&':      Send it to the background.
-                # 'disown': Detach it from the shell.
-                nohup "${FFF_OPENER:-${opener:-xdg-open}}" "$1" &>/dev/null &
-                disown
+				if [[ $TERM == 'linux' ]]; then
+					reset_terminal
+					${FFF_OPENER:-${opener:-xdg-open}} "$1"
+					setup_terminal
+					redraw
+				else
+					# 'nohup':  Make the process immune to hangups.
+					# '&':      Send it to the background.
+					# 'disown': Detach it from the shell.
+					nohup "${FFF_OPENER:-${opener:-xdg-open}}" "$1" &>/dev/null &
+					disown
+				fi
             ;;
         esac
     fi
