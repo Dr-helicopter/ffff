@@ -606,6 +606,11 @@ open() {
         redraw full
 
     elif [[ -f $1 ]]; then
+		[[ $file_picker == 2 ]] && {
+			printf '%s\n' "$1" > "$FILE_OUT"
+			exit
+		}
+
         # Figure out what kind of file we're working with.
         get_mime_type "$1"
 
@@ -1183,9 +1188,18 @@ main() {
 
     # Store file name in a file on open instead of using 'FFF_OPENER'.
     # Used in 'fff.vim'.
-    [[ $1 == -p ]] &&
-        file_picker=1
-
+	case $1 in
+		'-p')
+			file_picker=1
+		;;
+		'-qt-s')
+			file_picker=2
+			FILE_OUT=$2
+		;;
+		'qt-m')
+			file_picker=3
+		;;
+	esac
     # bash 5 and some versions of bash 4 don't allow SIGWINCH to interrupt
     # a 'read' command and instead wait for it to complete. In this case it
     # causes the window to not redraw on resize until the user has pressed
