@@ -38,6 +38,11 @@ setup_terminal() {
 
     # Hide echoing of user input
     stty -echo
+
+
+	[[ $in_tty == 1 ]] && [[ -n $FFF_TTY_FONT ]] && 
+		setfont -o ${XDG_CACHE_HOME:=${HOME}/.cache}/fff/return_font "$FFF_TTY_FONT"
+	
 }
 
 reset_terminal() {
@@ -52,6 +57,12 @@ reset_terminal() {
 
     # Show user input.
     stty echo
+	
+	[[ -f ${XDG_CACHE_HOME:=${HOME}/.cache}/fff/return_font ]] && {
+		[[ $in_tty == 1 ]] && 
+			setfont ${XDG_CACHE_HOME:=${HOME}/.cache}/fff/return_font
+		rm ${XDG_CACHE_HOME:=${HOME}/.cache}/fff/return_font
+	}
 }
 
 clear_screen() {
@@ -634,7 +645,7 @@ open() {
             ;;
 
             *)
-				if [[ $TERM == 'linux' ]]; then
+				if [[ $in_tty == 1 ]]; then
 					reset_terminal
 					${FFF_OPENER:-${opener:-xdg-open}} "$1"
 					setup_terminal
@@ -1200,6 +1211,12 @@ main() {
 			file_picker=3
 		;;
 	esac
+	
+	[[ $TERM == 'linux' ]] && {
+		in_tty=1
+	}
+
+
     # bash 5 and some versions of bash 4 don't allow SIGWINCH to interrupt
     # a 'read' command and instead wait for it to complete. In this case it
     # causes the window to not redraw on resize until the user has pressed
