@@ -664,7 +664,8 @@ open() {
 
 cmd_line() {
     # Write to the command_line (under status_line).
-    cmd_reply=
+	[[ $2 != 'edit' ]] &&
+		cmd_reply=
 
     # '\e7':     Save cursor position.
     # '\e[?25h': Unhide the cursor.
@@ -1007,7 +1008,7 @@ key() {
             }
         ;;
 
-        # Rename list item.
+		# Rename list item.
         ${FFF_KEY_RENAME:=r})
             [[ ! -e ${list[scroll]} ]] &&
                 return
@@ -1027,21 +1028,43 @@ key() {
                 fi
         ;;
 
-        # Create a directory.
-        ${FFF_KEY_MKDIR:=n})
-            cmd_line "mkdir: " "dirs"
+		# Edit list item
+		# '\er': the escappe code for <Alt+r>
+		${FFF_EDIT_NAME:=$'\er'})
+            [[ ! -e ${list[scroll]} ]] &&
+                return
+
+			cmd_reply=${list[scroll]##*/}
+            cmd_line "rename ${list[scroll]##*/}: " edit
 
             [[ $cmd_reply ]] &&
                 if [[ -e $cmd_reply ]]; then
                     cmd_line "warn: '$cmd_reply' already exists."
 
-                elif [[ -w $PWD ]]; then
-                    mkdir -p "${PWD}/${cmd_reply}"
+                elif [[ -w ${list[scroll]} ]]; then
+                    mv "${list[scroll]}" "${PWD}/${cmd_reply}"
                     redraw full
 
                 else
-                    cmd_line "warn: no write access to dir."
+                    cmd_line "warn: no write access to file."
                 fi
+		;;
+
+        # Create a directory.
+		${FFF_KEY_MKDIR:=n})
+			cmd_line "mkdir: " "dirs"
+
+			[[ $cmd_reply ]] &&
+				if [[ -e $cmd_reply ]]; then
+					cmd_line "warn: '$cmd_reply' already exists."
+
+				elif [[ -w $PWD ]]; then
+					mkdir -p "${PWD}/${cmd_reply}"
+					redraw full
+
+				else
+					cmd_line "warn: no write access to dir."
+				fi
         ;;
 
         # Create a file.
