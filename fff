@@ -42,7 +42,6 @@ setup_terminal() {
 
 	[[ $in_tty == 1 ]] && [[ -n $FFF_TTY_FONT ]] && 
 		setfont -o ${XDG_CACHE_HOME:=${HOME}/.cache}/fff/return_font "$FFF_TTY_FONT"
-	
 }
 
 reset_terminal() {
@@ -645,7 +644,7 @@ open() {
             ;;
 
             *)
-				if [[ $in_tty == 1 ]]; then
+				if [[ $in_tty == 1 || $1 == *.mp3 ]]; then
 					reset_terminal
 					${FFF_OPENER:-${opener:-xdg-open}} "$1"
 					setup_terminal
@@ -1169,6 +1168,50 @@ key() {
 			if [[ $special_key2  == $'\e[29~' ]]; then
 				open ~
 			fi
+		;;
+
+		$'\e1')
+			command "${FFFF_FUNCTION_1:='true'}"
+		;;
+
+
+		$'\e2')
+			command "${FFFF_FUNCTION_2:='true'}"
+		;;
+
+
+		$'\e3')
+			command "${FFFF_FUNCTION_3:='true'}"
+		;;
+
+
+		$'\e4')
+			command "${FFFF_FUNCTION_4:='true'}"
+		;;
+
+
+		$'\e5')
+			command "${FFFF_FUNCTION_5:='true'}"
+		;;
+
+
+		$'\e6')
+			command "${FFFF_FUNCTION_6:='true'}"
+		;;
+
+
+		$'\e7')
+			command "${FFFF_FUNCTION_7:='true'}"
+		;;
+
+
+		$'\e8')
+			command "${FFFF_FUNCTION_8:='true'}"
+		;;
+
+
+		$'\e9')
+			command "${FFFF_FUNCTION_9:='true'}"
 		;;
 
 
