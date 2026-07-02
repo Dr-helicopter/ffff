@@ -1171,47 +1171,47 @@ key() {
 		;;
 
 		$'\e1')
-			command "${FFFF_FUNCTION_1:='true'}"
+			${FFFF_FUNCTION_1:='true'}
 		;;
 
 
 		$'\e2')
-			command "${FFFF_FUNCTION_2:='true'}"
+			${FFFF_FUNCTION_2:='true'}
 		;;
 
 
 		$'\e3')
-			command "${FFFF_FUNCTION_3:='true'}"
+			${FFFF_FUNCTION_3:='true'}
 		;;
 
 
 		$'\e4')
-			command "${FFFF_FUNCTION_4:='true'}"
+			${FFFF_FUNCTION_4:='true'}
 		;;
 
 
 		$'\e5')
-			command "${FFFF_FUNCTION_5:='true'}"
+			${FFFF_FUNCTION_5:='true'}
 		;;
 
 
 		$'\e6')
-			command "${FFFF_FUNCTION_6:='true'}"
+			${FFFF_FUNCTION_6:='true'}
 		;;
 
 
 		$'\e7')
-			command "${FFFF_FUNCTION_7:='true'}"
+			${FFFF_FUNCTION_7:='true'}
 		;;
 
 
 		$'\e8')
-			command "${FFFF_FUNCTION_8:='true'}"
+			${FFFF_FUNCTION_8:='true'}
 		;;
 
 
 		$'\e9')
-			command "${FFFF_FUNCTION_9:='true'}"
+			${FFFF_FUNCTION_9:='true'}
 		;;
 
 
